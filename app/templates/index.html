@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AI GPA Predictor</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(-45deg, #0f172a, #1e293b, #0f766e, #1e40af);
+            background-size: 400% 400%;
+            animation: bg 10s ease infinite;
+            padding: 20px;
+        }
+
+        @keyframes bg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 25px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            color: white;
+        }
+
+        h1 {
+            grid-column: span 2;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            margin-top: 4px;
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+
+        input::placeholder {
+            color: #ddd;
+        }
+
+        .full {
+            grid-column: span 2;
+        }
+
+        button {
+            grid-column: span 2;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #22c55e, #06b6d4);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
+        }
+
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .result {
+            padding: 20px;
+            background: rgba(255,255,255,0.12);
+            border-radius: 15px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        canvas {
+            background: rgba(255,255,255,0.08);
+            border-radius: 15px;
+            padding: 10px;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .form {
+                grid-template-columns: 1fr;
+            }
+
+            button, .full {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🎓 AI GPA Predictor Dashboard</h1>
+
+    <!-- FORM -->
+    <div class="form">
+
+        <div>
+            <label>Gender</label>
+            <select id="gender">
+                <option>Male</option>
+                <option>Female</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Country</label>
+            <input id="country" value="India">
+        </div>
+
+        <div>
+            <label>University Year</label>
+            <input type="number" id="university_year" value="3">
+        </div>
+
+        <div>
+            <label>Study Hours</label>
+            <input type="number" id="study_hours_per_day" value="6">
+        </div>
+
+        <div>
+            <label>Assignment Score</label>
+            <input type="number" id="assignment_score" value="45">
+        </div>
+
+        <div>
+            <label>Final Exam Score</label>
+            <input type="number" id="final_exam_score" value="50">
+        </div>
+
+        <div>
+            <label>Sleep Hours</label>
+            <input type="number" id="sleep_hours" value="7">
+        </div>
+
+        <div>
+            <label>Mental Stress</label>
+            <input type="number" id="mental_stress_level" value="5">
+        </div>
+
+        <div>
+            <label>Screen Time</label>
+            <input type="number" id="total_screen_time" value="6">
+        </div>
+
+        <div>
+            <label>Exam Prep Days</label>
+            <input type="number" id="exam_preparation_days" value="10">
+        </div>
+
+        <div>
+            <label>Exercise Hours</label>
+            <input type="number" id="exercise_hours_per_week" value="3">
+        </div>
+
+        <div>
+            <label>Extracurricular</label>
+            <input type="number" id="extracurricular_hours_per_week" value="2">
+        </div>
+
+        <div>
+            <label>Study Intensity</label>
+            <input type="number" id="study_intensity" value="17">
+        </div>
+
+        <button type="submit" id="submitBtn">🚀 Predict GPA</button>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+
+        <div class="result" id="result">
+            🎯 Prediction will appear here
+        </div>
+
+        <canvas id="featureChart"></canvas>
+
+    </div>
+
+</div>
+
+<script>
+let chart = null;
+
+document.getElementById("submitBtn").addEventListener("click", async function () {
+
+    const resultBox = document.getElementById("result");
+    resultBox.innerHTML = "⏳ Predicting...";
+
+    const data = {
+        gender: document.getElementById("gender").value,
+        country: document.getElementById("country").value,
+        university_year: Number(document.getElementById("university_year").value),
+        study_hours_per_day: Number(document.getElementById("study_hours_per_day").value),
+        assignment_score: Number(document.getElementById("assignment_score").value),
+        final_exam_score: Number(document.getElementById("final_exam_score").value),
+        sleep_hours: Number(document.getElementById("sleep_hours").value),
+        mental_stress_level: Number(document.getElementById("mental_stress_level").value),
+        total_screen_time: Number(document.getElementById("total_screen_time").value),
+        exam_preparation_days: Number(document.getElementById("exam_preparation_days").value),
+        exercise_hours_per_week: Number(document.getElementById("exercise_hours_per_week").value),
+        extracurricular_hours_per_week: Number(document.getElementById("extracurricular_hours_per_week").value),
+        study_intensity: Number(document.getElementById("study_intensity").value)
+    };
+
+    const res = await fetch("/predict", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+
+    resultBox.innerHTML = "🎓 GPA: " + result.predicted_gpa;
+
+    const ctx = document.getElementById("featureChart").getContext("2d");
+
+    if (chart) chart.destroy();
+
+    const labels = [
+        "Study", "Assignment", "Exam", "Sleep", "Stress",
+        "Screen", "Prep", "Exercise", "Extra", "Intensity", "Year"
+    ];
+
+    const values = [
+        data.study_hours_per_day,
+        data.assignment_score,
+        data.final_exam_score,
+        data.sleep_hours,
+        data.mental_stress_level,
+        data.total_screen_time,
+        data.exam_preparation_days,
+        data.exercise_hours_per_week,
+        data.extracurricular_hours_per_week,
+        data.study_intensity,
+        data.university_year
+    ];
+
+    chart = new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels,
+            datasets: [{
+                label: "Input Features",
+                data: values,
+                backgroundColor: "rgba(34, 197, 94, 0.8)"
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+});
+</script>
+
+</body>
+</html>
