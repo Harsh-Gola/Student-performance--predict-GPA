@@ -1,0 +1,165 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#f1f5f9;
+}
+
+.container{
+    display:flex;
+    min-height:100vh;
+}
+
+.sidebar{
+    width:260px;
+    background:#0f172a;
+    color:white;
+    padding:40px 25px;
+}
+
+.sidebar h2{
+    margin-bottom:50px;
+}
+
+.sidebar ul{
+    list-style:none;
+}
+
+.sidebar li{
+    padding:18px;
+    margin-bottom:15px;
+    border-radius:12px;
+    cursor:pointer;
+}
+
+.sidebar li:hover,
+.active{
+    background:#2563eb;
+}
+
+main{
+    flex:1;
+    padding:40px;
+}
+
+.top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:35px;
+}
+
+#themeBtn{
+    width:50px;
+    height:50px;
+    border:none;
+    border-radius:50%;
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+}
+
+.form-card{
+    background:white;
+    padding:35px;
+    border-radius:25px;
+    box-shadow:0 10px 40px rgba(0,0,0,0.08);
+}
+
+/* .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:25px;
+} */
+.grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+/* 
+.input-box{
+    display:flex;
+    flex-direction:column;
+} */
+
+.input-box{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.input-box label{
+    margin-bottom:10px;
+    font-weight:600;
+}
+
+.input-box input,
+.input-box select{
+    padding:14px;
+    border:1px solid #dbeafe;
+    border-radius:12px;
+    font-size:15px;
+}
+
+.predict-btn{
+    margin-top:30px;
+    width:100%;
+    padding:18px;
+    background:#2563eb;
+    color:white;
+    border:none;
+    border-radius:15px;
+    font-size:18px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.predict-btn:hover{
+    transform:translateY(-4px);
+}
+
+.cards{
+    margin-top:35px;
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:25px;
+}
+
+.card{
+    background:white;
+    border-radius:25px;
+    padding:25px;
+    box-shadow:0 10px 40px rgba(0,0,0,0.08);
+}
+
+.card h1{
+    font-size:60px;
+    color:#2563eb;
+}
+
+.dark{
+    background:#0f172a;
+    color:white;
+}
+
+.dark .form-card,
+.dark .card{
+    background:#1e293b;
+    color:white;
+}
+
+@media(max-width:900px){
+
+    .sidebar{
+        display:none;
+    }
+
+    .cards{
+        grid-template-columns:1fr;
+    }
+}

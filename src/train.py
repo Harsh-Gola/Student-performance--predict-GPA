@@ -106,9 +106,10 @@
 import os
 import joblib
 from catboost import CatBoostRegressor
-from sklearn.metrics import r2_score
+from sklearn.metrics import r2_score,mean_absolute_error,mean_squared_error
+import numpy as np 
 
-from preprocessing import load_data, preprocess_data, split_data
+from preprocessing import load_data, preprocess_data, split_data,balance_gpa_data
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(BASE_DIR, ".."))
@@ -136,9 +137,22 @@ def train_model(X_train, y_train):
     return model
 
 
+
 def evaluate(model, X_test, y_test):
+
     preds = model.predict(X_test)
-    print("R2 Score:", round(r2_score(y_test, preds), 4))
+
+    r2 = r2_score(y_test, preds)
+    mae = mean_absolute_error(y_test, preds)
+    rmse = np.sqrt(mean_squared_error(y_test, preds))
+
+    print("\n MODEL PERFORMANCE")
+    print("-" * 30)
+    print("R2 Score :", round(r2, 4))
+    print("MAE      :", round(mae, 4))
+    print("RMSE     :", round(rmse, 4))
+
+    
 
 
 def main():
@@ -148,6 +162,9 @@ def main():
 
     print("Preprocessing...")
     df = preprocess_data(df, training=True)
+
+    print("Balancing dataset...")
+    df = balance_gpa_data(df, target_col="GPA")
 
     print("Splitting...")
     X_train, X_test, y_train, y_test = split_data(df)

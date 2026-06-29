@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student GPA Predictor</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <h2>🎓 GPA Predictor</h2>
+
+        <ul>
+            <li class="active">Dashboard</li>
+            <li>Prediction</li>
+            <li>Analytics</li>
+            <li>Settings</li>
+        </ul>
+
+    </aside>
+
+    <!-- Main -->
+
+    <main>
+
+        <div class="top">
+
+            <h1>Student GPA Prediction System</h1>
+
+            <button type="button" id="themeBtn">🌙</button>
+
+        </div>
+
+        <!-- Form -->
+
+        <form id="predictionForm" class="form-card">
+
+            <div class="grid">
+
+                <div class="input-box">
+                    <label>University Year</label>
+
+                    <select id="university_year">
+                        <option value="1">1st Year</option>
+                        <option value="2">2nd Year</option>
+                        <option value="3">3rd Year</option>
+                        <option value="4">4th Year</option>
+                    </select>
+                </div>
+
+                <div class="input-box">
+                    <label>Assignment Score</label>
+
+                    <input
+                        type="number"
+                        id="assignment_score"
+                        min="0"
+                        max="100"
+                        value="80">
+                </div>
+
+                <div class="input-box">
+                    <label>Final Exam Score</label>
+
+                    <input
+                        type="number"
+                        id="final_exam_score"
+                        min="0"
+                        max="100"
+                        value="85">
+                </div>
+
+                <div class="input-box">
+                    <label>Study Hours Per Day</label>
+
+                    <input
+                        type="number"
+                        id="study_hours_per_day"
+                        min="0"
+                        max="20"
+                        value="6">
+                </div>
+
+                <div class="input-box">
+                    <label>Mental Stress Level</label>
+
+                    <input
+                        type="number"
+                        id="mental_stress_level"
+                        min="1"
+                        max="10"
+                        value="4">
+                </div>
+
+                <div class="input-box">
+                    <label>Sleep Hours</label>
+
+                    <input
+                        type="number"
+                        id="sleep_hours"
+                        min="1"
+                        max="12"
+                        value="7">
+                </div>
+
+                <div class="input-box">
+                    <label>Total Screen Time</label>
+
+                    <input
+                        type="number"
+                        id="total_screen_time"
+                        min="0"
+                        max="24"
+                        value="5">
+                </div>
+
+                <div class="input-box">
+                    <label>Exam Preparation Days</label>
+
+                    <input
+                        type="number"
+                        id="exam_preparation_days"
+                        min="0"
+                        value="10">
+                </div>
+
+                <div class="input-box">
+                    <label>Exercise Hours Per Week</label>
+
+                    <input
+                        type="number"
+                        id="exercise_hours_per_week"
+                        min="0"
+                        value="3">
+                </div>
+
+                <div class="input-box">
+                    <label>Extracurricular Hours Per Week</label>
+
+                    <input
+                        type="number"
+                        id="extracurricular_hours_per_week"
+                        min="0"
+                        value="2">
+                </div>
+
+            </div>
+
+            <button class="predict-btn" type="submit">
+                Predict GPA
+            </button>
+
+        </form>
+
+        <!-- Cards -->
+
+        <div class="cards">
+
+            <div class="card">
+
+                <h2>Predicted GPA</h2>
+
+                <h1 id="gpaValue">--</h1>
+
+                <p id="performanceText">
+                    Click "Predict GPA" to view your prediction.
+                </p>
+
+            </div>
+
+            <div class="card">
+                <canvas id="gpaChart"></canvas>
+            </div>
+
+            <div class="card">
+                <canvas id="radarChart"></canvas>
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+
+</body>
+
+</html>
+```

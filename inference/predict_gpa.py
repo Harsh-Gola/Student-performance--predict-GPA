@@ -95,8 +95,7 @@ if __name__ == "__main__":
 
     sample_input = {
 
-        "gender": "Male",
-        "country": "India",
+        
         "university_year": 3,
         "study_hours_per_day": 9,
         "assignment_score": 75,
@@ -107,7 +106,7 @@ if __name__ == "__main__":
         "exam_preparation_days": 10,
         "exercise_hours_per_week": 3,
         "extracurricular_hours_per_week": 2,
-        "study_intensity":3
+        
     }
     
     print("Predicted GPA:", predict(sample_input))

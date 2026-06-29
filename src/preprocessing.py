@@ -2,6 +2,8 @@ import pandas as pd
 import numpy as np
 import joblib
 import os
+from sklearn.utils import resample
+
 
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -15,9 +17,6 @@ PROJECT_ROOT = os.path.abspath(os.path.join(BASE_DIR, ".."))
 
 IQR_PATH = os.path.join(PROJECT_ROOT, "Models", "iqr_bounds.pkl")
 
-# ----------------------------
-# SOURCE FEATURES (must match UI + API)
-# ----------------------------
 FEATURES = [
     
     "gender",
@@ -48,9 +47,7 @@ def load_data(path):
         df["social_media_hours"] +
         df["gaming_hours"]
     )
-    df["study_intensity"] = df["study_hours_per_day"] / (df["sleep_hours"] + 0.1)
-
-    # ✅ DROP OLD
+    
     df = df.drop(columns=[
         "screen_time_hours",
         "social_media_hours",
@@ -59,15 +56,7 @@ def load_data(path):
 
     return df
 
-
-# ----------------------------
-# FEATURE ENGINEERING
-# IMPORTANT: derived first, then drop sources
-# ----------------------------
 def feature_engineering(df):
-
-    
-
     
     drop_cols = [
         "age",
@@ -81,18 +70,84 @@ def feature_engineering(df):
         "note_taking_method",
         "relationship_status",
         "coffee_consumption_per_day",
-        "AI_tool_usage_hours"
+        "AI_tool_usage_hours",
+        "gender",
+        "country",
     ]
 
     df = df.drop(columns=drop_cols, errors="ignore")
 
-
     return df
 
 
-# ----------------------------
-# IQR BOUNDS
-# ----------------------------
+def balance_gpa_data(df, target_col="GPA", random_state=42):
+    """
+    Balances imbalanced GPA regression dataset by:
+    1. Binning GPA into categories
+    2. Oversampling minority bins
+    3. Returning a balanced dataframe
+    """
+
+    # 1. Create GPA bins
+    
+    df = df.copy()
+
+    df["gpa_bin"] = pd.cut(
+        df[target_col],
+        bins=[0, 2.5, 3.2, 3.6, 4.0],
+        labels=["low", "mid", "good", "excellent"]
+    )
+
+    
+    # 2. Split by bins
+
+    low = df[df["gpa_bin"] == "low"]
+    mid = df[df["gpa_bin"] == "mid"]
+    good = df[df["gpa_bin"] == "good"]
+    excellent = df[df["gpa_bin"] == "excellent"]
+
+    
+    # 3. Oversample minority classes
+    # (match all to "mid" class size)
+    
+    target_size = len(mid)
+
+    low_up = resample(
+        low,
+        replace=True,
+        n_samples=target_size,
+        random_state=random_state
+    )
+
+    good_up = resample(
+        good,
+        replace=True,
+        n_samples=target_size,
+        random_state=random_state
+    )
+
+    excellent_up = resample(
+        excellent,
+        replace=True,
+        n_samples=target_size,
+        random_state=random_state
+    )
+
+    
+    # 4. Combine all
+    
+    df_balanced = pd.concat([low_up, mid, good_up, excellent_up])
+
+    # 5. Shuffle dataset
+    
+    df_balanced = df_balanced.sample(frac=1, random_state=random_state).reset_index(drop=True)
+
+    # 6. Drop helper column
+    
+    df_balanced.drop(columns=["gpa_bin"], inplace=True)
+
+    return df_balanced
+
 def compute_iqr_bounds(df, cols):
     bounds = {}
 
@@ -163,15 +218,3 @@ def split_data(df, target="GPA"):
     return train_test_split(X, y, test_size=0.2, random_state=42)
 
 
-# ----------------------------
-# PREPROCESSOR
-# ----------------------------
-# def build_preprocessor(X):
-
-#     categorical_cols = X.select_dtypes(include=["object"]).columns
-#     numerical_cols = X.select_dtypes(exclude=["object"]).columns
-
-#     return ColumnTransformer([
-#         ("num", StandardScaler(), numerical_cols),
-#         ("cat", OneHotEncoder(drop="first", handle_unknown="ignore"), categorical_cols)
-#     ])
